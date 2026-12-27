@@ -11,28 +11,28 @@ TeleCare+ is a desktop digital appointment system that helps patients schedule c
 - Patient consultation history and basic medical/appointment details
 - MySQL persistence for the Java implementation
 
-#Main Screen
+# Main Screen
 <img width="1366" height="746" alt="image" src="https://github.com/user-attachments/assets/fa81343c-590c-4d87-ad8d-2c928c07302d" />
 
-#Login Form / Screen
+# Login Form / Screen
 <img width="1366" height="745" alt="image" src="https://github.com/user-attachments/assets/f8dddc30-3ad9-44d7-aa4e-a5a5431d971d" />
 
-#Patient Registration
+# Patient Registration
 <img width="1366" height="747" alt="image" src="https://github.com/user-attachments/assets/7e01891b-0df6-4aa4-bf0d-5f23c48aa085" />
 
-#Dashboard
+# Dashboard
 <img width="1366" height="743" alt="image" src="https://github.com/user-attachments/assets/e6c82ed2-ebb1-4a2e-8ae6-8d316a8d57f8" />
 
-#Book Appointmnt
+# Book Appointmnt
 <img width="1366" height="747" alt="image" src="https://github.com/user-attachments/assets/628fb287-e2ae-4d35-90b0-7f5ac32132b2" />
 
-#Doctor Login Form / Screen
+# Doctor Login Form / Screen
 <img width="1366" height="745" alt="image" src="https://github.com/user-attachments/assets/71f1027d-a284-4537-a1f0-44ddb96fd32d" />
 
-#Doctor Dashboard
+# Doctor Dashboard
 <img width="1366" height="744" alt="image" src="https://github.com/user-attachments/assets/eacd5a0d-37fa-44f1-8928-c1cd867ac4a0" />
 
-#Admin Dashboard
+# Admin Dashboard
 <img width="1365" height="742" alt="image" src="https://github.com/user-attachments/assets/124857dc-408c-4192-bdd8-9e24b431ea1d" />
 
 
