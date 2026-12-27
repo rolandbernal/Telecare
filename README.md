@@ -42,7 +42,9 @@ TeleCare+ is a desktop digital appointment system that helps patients schedule c
 
 - Java JDK
 - MySQL Server
-- MySQL Connector/J, JCalendar, and the asset files already included in this repository
+- MySQL Connector/J
+- JCalendar
+- The included image and asset files
 
 ### Database Setup
 
@@ -50,3 +52,59 @@ Create the database in MySQL:
 
 ```sql
 CREATE DATABASE telecare;
+```
+
+Configure `db.properties` in the project root if MySQL does not use the default settings:
+
+```properties
+db.host=localhost
+db.port=3306
+db.name=telecare
+db.user=root
+db.pass=
+```
+
+The Java app loads the database configuration at startup and creates the required `users` table automatically.
+
+### Run
+
+Linux or macOS:
+
+```bash
+cd src
+javac -cp ".:../mysql-connector-j-9.7.0.jar:../lib/jcalendar-1.4/lib/*" *.java
+java -cp ".:../mysql-connector-j-9.7.0.jar:../lib/jcalendar-1.4/lib/*" Sys
+```
+
+Windows Command Prompt:
+
+```bat
+cd src
+javac -cp ".;..\mysql-connector-j-9.7.0.jar;..\lib\jcalendar-1.4\lib\*" *.java
+java -cp ".;..\mysql-connector-j-9.7.0.jar;..\lib\jcalendar-1.4\lib\*" Sys
+```
+
+Run the app from the project root or `src` directory so the relative image assets and `db.properties` can be found.
+
+## C# WinForms Demo
+
+The converted application demonstrates the patient, doctor, and admin interfaces without database persistence.
+
+### Requirements
+
+- .NET 8 or newer
+- Windows
+
+```bash
+cd src/OOPConverted
+dotnet run
+```
+
+The demo is intended as a local interface prototype. It does not persist data between runs.
+
+## Limitations
+
+- No live video, voice, or chat teleconsultation
+- Basic medical records only; no full EMR, laboratory, prescription, diagnostic image, or billing support
+- Requires a stable internet connection for database-backed use
+- Record accuracy depends on user-entered information
