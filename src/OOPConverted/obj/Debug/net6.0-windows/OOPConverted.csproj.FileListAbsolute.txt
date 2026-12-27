@@ -1,0 +1,14 @@
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\obj\Debug\net6.0-windows\OOPConverted.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\obj\Debug\net6.0-windows\OOPConverted.AssemblyInfoInputs.cache
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\obj\Debug\net6.0-windows\OOPConverted.AssemblyInfo.cs
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\obj\Debug\net6.0-windows\OOPConverted.csproj.CoreCompileInputs.cache
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\bin\Debug\net6.0-windows\OOPConverted.exe
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\bin\Debug\net6.0-windows\OOPConverted.deps.json
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\bin\Debug\net6.0-windows\OOPConverted.runtimeconfig.json
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\bin\Debug\net6.0-windows\OOPConverted.dll
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\bin\Debug\net6.0-windows\OOPConverted.pdb
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\obj\Debug\net6.0-windows\OOPConverted.dll
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\obj\Debug\net6.0-windows\refint\OOPConverted.dll
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\obj\Debug\net6.0-windows\OOPConverted.pdb
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\obj\Debug\net6.0-windows\OOPConverted.genruntimeconfig.cache
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\OOPConverted\obj\Debug\net6.0-windows\ref\OOPConverted.dll

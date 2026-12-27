@@ -1,0 +1,14 @@
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\bin\Debug\net10.0-windows\src.exe
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\bin\Debug\net10.0-windows\src.deps.json
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\bin\Debug\net10.0-windows\src.runtimeconfig.json
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\bin\Debug\net10.0-windows\src.dll
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\bin\Debug\net10.0-windows\src.pdb
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\obj\Debug\net10.0-windows\src.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\obj\Debug\net10.0-windows\src.AssemblyInfoInputs.cache
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\obj\Debug\net10.0-windows\src.AssemblyInfo.cs
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\obj\Debug\net10.0-windows\src.csproj.CoreCompileInputs.cache
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\obj\Debug\net10.0-windows\src.dll
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\obj\Debug\net10.0-windows\refint\src.dll
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\obj\Debug\net10.0-windows\src.pdb
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\obj\Debug\net10.0-windows\src.genruntimeconfig.cache
+C:\Users\Ryan Gosling\eclipse-workspace\OOP\src\obj\Debug\net10.0-windows\ref\src.dll
