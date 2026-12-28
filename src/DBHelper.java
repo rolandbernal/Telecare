@@ -70,23 +70,57 @@ public class DBHelper {
     }
 
     public static void init() {
-        try (Connection c = getConnection(); Statement s = c.createStatement()) {
-            String sql = "CREATE TABLE IF NOT EXISTS users ("
-                    + "email VARCHAR(255) PRIMARY KEY,"
-                    + "password VARCHAR(255),"
-                    + "name VARCHAR(255),"
-                    + "patientMobile VARCHAR(50),"
-                    + "doctor VARCHAR(255),"
-                    + "type VARCHAR(255),"
-                    + "date VARCHAR(255),"
-                    + "time VARCHAR(255),"
-                    + "status VARCHAR(50),"
-                    + "reason TEXT"
-                    + ")";
-            s.execute(sql);
+        try (Connection c = getConnection()) {
+            ensureUsersTable(c);
         } catch (Exception ex) {
             System.err.println("DB init failed: " + ex);
         }
+    }
+
+    private static void ensureUsersTable(Connection c) throws SQLException {
+        String sql = "CREATE TABLE IF NOT EXISTS users ("
+                + "id INT AUTO_INCREMENT PRIMARY KEY,"
+                + "email VARCHAR(100) UNIQUE NOT NULL,"
+                + "mobile VARCHAR(20),"
+                + "password VARCHAR(100) NOT NULL,"
+                + "name VARCHAR(100),"
+                + "doctor VARCHAR(100),"
+                + "appointment_type VARCHAR(100),"
+                + "appointment_date VARCHAR(50),"
+                + "appointment_time VARCHAR(50),"
+                + "reason TEXT,"
+                + "status VARCHAR(50)"
+                + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+        try (Statement s = c.createStatement()) {
+            s.execute(sql);
+        }
+
+        Map<String, String> columns = getUsersColumns(c);
+        if (!columns.containsKey("appointment_time") && !columns.containsKey("time")) {
+            try (Statement s = c.createStatement()) {
+                s.execute("ALTER TABLE users ADD COLUMN appointment_time VARCHAR(50)");
+            }
+        }
+    }
+
+    private static Map<String, String> getUsersColumns(Connection c) throws SQLException {
+        Map<String, String> columns = new HashMap<>();
+        DatabaseMetaData metadata = c.getMetaData();
+        try (ResultSet rs = metadata.getColumns(c.getCatalog(), null, "users", null)) {
+            while (rs.next()) {
+                String column = rs.getString("COLUMN_NAME");
+                columns.put(column.toLowerCase(Locale.ROOT), column);
+            }
+        }
+        return columns;
+    }
+
+    private static String getColumn(Map<String, String> columns, String... candidates) throws SQLException {
+        for (String candidate : candidates) {
+            String column = columns.get(candidate.toLowerCase(Locale.ROOT));
+            if (column != null) return "`" + column + "`";
+        }
+        throw new SQLException("users table is missing expected column; checked " + Arrays.toString(candidates));
     }
 
     private static Connection getConnection() throws SQLException, ClassNotFoundException {
@@ -101,23 +135,37 @@ public class DBHelper {
 
     public static java.util.List<UserAccount> loadAccounts() {
         java.util.List<UserAccount> list = new ArrayList<>();
-        try (Connection c = getConnection(); Statement s = c.createStatement()) {
-            String q = "SELECT email, password, name, patientMobile, doctor, type, date, time, status, reason FROM users";
+        try (Connection c = getConnection()) {
+            ensureUsersTable(c);
+            Map<String, String> columns = getUsersColumns(c);
+            try (Statement s = c.createStatement()) {
+            String q = "SELECT "
+                    + getColumn(columns, "email") + " AS email, "
+                    + getColumn(columns, "password") + " AS password, "
+                    + getColumn(columns, "name", "patient_name") + " AS account_name, "
+                    + getColumn(columns, "mobile", "patientMobile", "phone_mobile") + " AS account_mobile, "
+                    + getColumn(columns, "doctor") + " AS doctor, "
+                    + getColumn(columns, "type", "appointment_type") + " AS appointment_type, "
+                    + getColumn(columns, "date", "appointment_date") + " AS appointment_date, "
+                    + getColumn(columns, "time", "appointment_time") + " AS appointment_time, "
+                    + getColumn(columns, "status") + " AS status, "
+                    + getColumn(columns, "reason") + " AS reason FROM users";
             try (ResultSet rs = s.executeQuery(q)) {
                 while (rs.next()) {
                     UserAccount u = new UserAccount();
                     u.email = rs.getString("email");
                     u.password = rs.getString("password");
-                    u.name = rs.getString("name");
-                    u.patientMobile = rs.getString("patientMobile");
+                    u.name = rs.getString("account_name");
+                    u.patientMobile = rs.getString("account_mobile");
                     u.doctor = rs.getString("doctor");
-                    u.type = rs.getString("type");
-                    u.date = rs.getString("date");
-                    u.time = rs.getString("time");
+                    u.type = rs.getString("appointment_type");
+                    u.date = rs.getString("appointment_date");
+                    u.time = rs.getString("appointment_time");
                     u.status = rs.getString("status");
                     u.reason = rs.getString("reason");
                     list.add(u);
                 }
+            }
             }
         } catch (Exception ex) {
             System.err.println("loadAccounts failed: " + ex);
@@ -127,9 +175,22 @@ public class DBHelper {
 
     public static void insertAccount(UserAccount u) {
         if (u == null || u.email == null) return;
-        String sql = "INSERT INTO users (email,password,name,patientMobile,doctor,type,date,time,status,reason) VALUES (?,?,?,?,?,?,?,?,?,?) "
-                + "ON DUPLICATE KEY UPDATE password=VALUES(password), name=VALUES(name), patientMobile=VALUES(patientMobile)";
-        try (Connection c = getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+        try (Connection c = getConnection()) {
+            ensureUsersTable(c);
+            Map<String, String> columns = getUsersColumns(c);
+            String name = getColumn(columns, "name", "patient_name");
+            String mobile = getColumn(columns, "mobile", "patientMobile", "phone_mobile");
+            String type = getColumn(columns, "type", "appointment_type");
+            String date = getColumn(columns, "date", "appointment_date");
+            String time = getColumn(columns, "time", "appointment_time");
+            String sql = "INSERT INTO users (" + getColumn(columns, "email") + "," + getColumn(columns, "password") + "," + name + "," + mobile + "," + getColumn(columns, "doctor") + "," + type + "," + date + "," + time + "," + getColumn(columns, "status") + "," + getColumn(columns, "reason") + ") VALUES (?,?,?,?,?,?,?,?,?,?) "
+                    + "ON DUPLICATE KEY UPDATE " + getColumn(columns, "password") + "=VALUES(" + getColumn(columns, "password") + "), "
+                    + name + "=VALUES(" + name + "), " + mobile + "=VALUES(" + mobile + "), "
+                    + getColumn(columns, "doctor") + "=VALUES(" + getColumn(columns, "doctor") + "), "
+                    + type + "=VALUES(" + type + "), " + date + "=VALUES(" + date + "), "
+                    + time + "=VALUES(" + time + "), " + getColumn(columns, "status") + "=VALUES(" + getColumn(columns, "status") + "), "
+                    + getColumn(columns, "reason") + "=VALUES(" + getColumn(columns, "reason") + ")";
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, u.email);
             ps.setString(2, u.password);
             ps.setString(3, u.name);
@@ -141,6 +202,7 @@ public class DBHelper {
             ps.setString(9, u.status);
             ps.setString(10, u.reason);
             ps.executeUpdate();
+            }
         } catch (Exception ex) {
             System.err.println("insertAccount failed: " + ex);
         }
@@ -148,8 +210,19 @@ public class DBHelper {
 
     public static void updateAccount(UserAccount u) {
         if (u == null || u.email == null) return;
-        String sql = "UPDATE users SET password=?, name=?, patientMobile=?, doctor=?, type=?, date=?, time=?, status=?, reason=? WHERE email=?";
-        try (Connection c = getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+        try (Connection c = getConnection()) {
+            ensureUsersTable(c);
+            Map<String, String> columns = getUsersColumns(c);
+            String sql = "UPDATE users SET " + getColumn(columns, "password") + "=?, "
+                    + getColumn(columns, "name", "patient_name") + "=?, "
+                    + getColumn(columns, "mobile", "patientMobile", "phone_mobile") + "=?, "
+                    + getColumn(columns, "doctor") + "=?, "
+                    + getColumn(columns, "type", "appointment_type") + "=?, "
+                    + getColumn(columns, "date", "appointment_date") + "=?, "
+                    + getColumn(columns, "time", "appointment_time") + "=?, "
+                    + getColumn(columns, "status") + "=?, "
+                    + getColumn(columns, "reason") + "=? WHERE " + getColumn(columns, "email") + "=?";
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, u.password);
             ps.setString(2, u.name);
             ps.setString(3, u.patientMobile);
@@ -164,6 +237,7 @@ public class DBHelper {
             if (updated == 0) {
                 // if no row updated, insert new
                 insertAccount(u);
+            }
             }
         } catch (Exception ex) {
             System.err.println("updateAccount failed: " + ex);

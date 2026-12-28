@@ -6,7 +6,7 @@ public class TestDBInsert {
             String now = java.time.Instant.now().toString().replace(':','-');
             u.email = "testuser_" + now + "@example.com";
             u.password = "pw" + now;
-            u.patientName = "Test User";
+            u.name = "Test User";
             u.patientMobile = "0900123456";
             u.doctor = "Andrei Tecson";
             u.type = "Online Consultation";
