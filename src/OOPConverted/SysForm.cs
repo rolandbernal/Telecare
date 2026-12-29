@@ -139,7 +139,7 @@ namespace OOPConverted
                     MessageBox.Show("Please fill in all required fields!");
                     return;
                 }
-                var acc = new UserAccount { Email = email.Text.Trim(), Password = pass.Text.Trim(), PatientMobile = mobile.Text.Trim() };
+                var acc = new UserAccount { Email = email.Text.Trim(), Password = PasswordHasher.Hash(pass.Text.Trim()), PatientMobile = mobile.Text.Trim() };
                 accounts.Add(acc);
                 MessageBox.Show("Account created successfully!");
                 email.Text = mobile.Text = pass.Text = string.Empty;
@@ -246,7 +246,9 @@ namespace OOPConverted
                 MessageBox.Show("Please fill in both fields!");
                 return;
             }
-            loggedInUser = accounts.FirstOrDefault(a => a.Email==enteredEmail && a.Password==enteredPassword);
+            loggedInUser = accounts.FirstOrDefault(a =>
+                a.Email == enteredEmail &&
+                PasswordHasher.Verify(enteredPassword, a.Password));
             if (loggedInUser==null) {
                 if (!accounts.Any(a=> a.Email==enteredEmail)) { MessageBox.Show("No account found. Please create an account first."); return; }
                 MessageBox.Show("Invalid! Wrong email or password!");
