@@ -1,6 +1,8 @@
 import java.sql.*;
 import java.util.*;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 // Simple DB helper for MySQL. Reads connection info from db.properties (optional).
 // Place db.properties next to the compiled classes or project root. Defaults are provided.
@@ -82,7 +84,7 @@ public class DBHelper {
                 + "id INT AUTO_INCREMENT PRIMARY KEY,"
                 + "email VARCHAR(100) UNIQUE NOT NULL,"
                 + "mobile VARCHAR(20),"
-                + "password VARCHAR(100) NOT NULL,"
+                + "password VARCHAR(255) NOT NULL,"
                 + "name VARCHAR(100),"
                 + "doctor VARCHAR(100),"
                 + "appointment_type VARCHAR(100),"
@@ -96,6 +98,15 @@ public class DBHelper {
         }
 
         Map<String, String> columns = getUsersColumns(c);
+        if (columns.containsKey("password")) {
+            try (Statement s = c.createStatement()) {
+                s.execute("ALTER TABLE users MODIFY COLUMN `password` VARCHAR(255) NOT NULL");
+            } catch (SQLException ex) {
+                // Some database configurations restrict DDL; the application can still
+                // use an existing sufficiently sized column.
+            }
+        }
+
         if (!columns.containsKey("appointment_time") && !columns.containsKey("time")) {
             try (Statement s = c.createStatement()) {
                 s.execute("ALTER TABLE users ADD COLUMN appointment_time VARCHAR(50)");
@@ -173,8 +184,39 @@ public class DBHelper {
         return list;
     }
 
+    public static boolean verifyPassword(UserAccount account, String password) {
+        if (account == null || password == null || account.password == null) return false;
+
+        if (PasswordHasher.isHash(account.password)) {
+            return PasswordHasher.verify(password, account.password);
+        }
+
+        // One-time migration for accounts created before password hashing existed.
+        byte[] entered = password.getBytes(StandardCharsets.UTF_8);
+        byte[] stored = account.password.getBytes(StandardCharsets.UTF_8);
+        if (!MessageDigest.isEqual(entered, stored)) return false;
+
+        String hashed = PasswordHasher.hash(password);
+        try (Connection c = getConnection()) {
+            ensureUsersTable(c);
+            Map<String, String> columns = getUsersColumns(c);
+            String sql = "UPDATE users SET " + getColumn(columns, "password") + "=?" +
+                    " WHERE " + getColumn(columns, "email") + "=?";
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
+                ps.setString(1, hashed);
+                ps.setString(2, account.email);
+                ps.executeUpdate();
+            }
+            account.password = hashed;
+            return true;
+        } catch (Exception ex) {
+            System.err.println("Password migration failed: " + ex);
+            return false;
+        }
+    }
+
     public static void insertAccount(UserAccount u) {
-        if (u == null || u.email == null) return;
+        if (u == null || u.email == null || u.password == null) return;
         try (Connection c = getConnection()) {
             ensureUsersTable(c);
             Map<String, String> columns = getUsersColumns(c);
@@ -192,7 +234,7 @@ public class DBHelper {
                     + getColumn(columns, "reason") + "=VALUES(" + getColumn(columns, "reason") + ")";
             try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, u.email);
-            ps.setString(2, u.password);
+            ps.setString(2, PasswordHasher.isHash(u.password) ? u.password : PasswordHasher.hash(u.password));
             ps.setString(3, u.name);
             ps.setString(4, u.patientMobile);
             ps.setString(5, u.doctor);
@@ -223,7 +265,7 @@ public class DBHelper {
                     + getColumn(columns, "status") + "=?, "
                     + getColumn(columns, "reason") + "=? WHERE " + getColumn(columns, "email") + "=?";
             try (PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, u.password);
+            ps.setString(1, PasswordHasher.isHash(u.password) ? u.password : PasswordHasher.hash(u.password));
             ps.setString(2, u.name);
             ps.setString(3, u.patientMobile);
             ps.setString(4, u.doctor);
