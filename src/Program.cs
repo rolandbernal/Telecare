@@ -214,7 +214,7 @@ private void InitializeLoginButtons(TextBox emailField, TextBox passwordField)
 
         foreach (UserAccount acc in accounts)
         {
-            if (acc.email == email && acc.password == password)
+            if (acc.email == email && PasswordHasher.Verify(password, acc.password))
             {
                 loggedInUser = acc;
                 found = true;
@@ -675,7 +675,7 @@ private void OpenCreateAccountPanel()
             newUser.patientName = nameField.Text;
             newUser.email = emailField.Text;
             newUser.patientMobile = mobileField.Text;
-            newUser.password = passwordField.Text;
+            newUser.password = PasswordHasher.Hash(passwordField.Text);
 
             accounts.Add(newUser);
 
