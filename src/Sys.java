@@ -317,7 +317,7 @@ public Sys() {
         loggedInUser = null; 
          
         for (UserAccount acc : accounts) { 
-            if (acc.email.equals(enteredEmail) && acc.password.equals(enteredPassword)) { 
+            if (acc.email.equals(enteredEmail) && DBHelper.verifyPassword(acc, enteredPassword)) { 
                 loggedInUser = acc; 
                  
                 break; 
@@ -730,7 +730,7 @@ getStartedBtn.addActionListener(e -> {
          JOptionPane.showMessageDialog(CreateAcc, "Account created successfully!"); 
          UserAccount newAcc = new UserAccount(); 
          newAcc.email = email; 
-         newAcc.password = password; 
+         newAcc.password = PasswordHasher.hash(password); 
          newAcc.patientMobile = mobile; 
 
          accounts.add(newAcc); 
