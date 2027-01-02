@@ -5,7 +5,7 @@ public class TestDBInsert {
             UserAccount u = new UserAccount();
             String now = java.time.Instant.now().toString().replace(':','-');
             u.email = "testuser_" + now + "@example.com";
-            u.password = "pw" + now;
+            u.password = PasswordHasher.hash("pw" + now);
             u.name = "Test User";
             u.patientMobile = "0900123456";
             u.doctor = "Andrei Tecson";
